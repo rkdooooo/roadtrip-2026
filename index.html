@@ -145,6 +145,7 @@ details ul{padding-left:18px;color:var(--muted)}
 .it .what div{color:var(--muted);font-size:13px}
 .it .kmeet{font-style:normal;font-size:12px;font-weight:600;color:var(--warn);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-right:6px;vertical-align:1px}
 .it .kvisit{font-style:normal;font-size:12px;font-weight:600;color:var(--accent);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-right:6px;vertical-align:1px}
+.it .kmeal{font-style:normal;font-size:12px;font-weight:600;color:var(--home);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-right:6px;vertical-align:1px}
 .hop{display:grid;grid-template-columns:44px 22px 1fr;gap:0 8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .hop span:nth-child(2){border-left:2px dotted var(--line);margin-left:10px;min-height:22px}
 .hop a{color:var(--muted)}
@@ -302,7 +303,7 @@ const stayStops = S.filter(s => (s.nights||0) > 0);
 const cities = S.filter(s => s.spots && s.spots.length);
 const leg = s => G.legs[s.id] || (s.drive && {km:s.drive.km, h:s.drive.h});
 const driveKm = S.reduce((a,s)=>{ const l=G.legs[s.id]; return a + (l && !l.ferry ? l.km : 0); },0);
-const dayDrive = d => { const g=G.days[d]; if(!g) return {min:0,km:0}; return g.hops.reduce((a,h)=>h.ferry?a:{min:a.min+h.min,km:a.km+h.km},{min:0,km:0}); };
+const dayDrive = d => { const g=G.days[d]; if(!g) return {min:0,km:0}; return g.hops.reduce((a,h)=>(h.ferry||h.walk)?a:{min:a.min+h.min,km:a.km+h.km},{min:0,km:0}); };
 const fmtH = m => m<60 ? m+' 分钟' : (Math.round(m/6)/10)+' 小时';
 
 // ---- 链接 ----
@@ -438,7 +439,7 @@ function overview(){
   });
   h += `</ol><details><summary>出发前要知道</summary><ul>${T.assumptions.concat(T.tips).map(t=>`<li>${t}</li>`).join('')}</ul></details>
     ${S.some(x=>x.nav||x.park)?`<details><summary>住处 / 途经点：导航与停车</summary><ul>${S.filter(x=>x.nav||x.park).map(x=>`<li><b>${x.city} · ${x.name}</b>${st(x.status)}：导航「${x.nav}」${x.navll?`（${x.navll[1]}, ${x.navll[0]}）`:''}${x.park?`；停车：${x.park.name}${x.park.fee?`（${x.park.fee}）`:''} · <a href="${amapQ(x.park.nav)}" target="_blank" rel="noopener">高德搜停车场</a>`:''}${x.hours?'；'+x.hours:''}${x.ticket?'；'+x.ticket:''}</li>`).join('')}</ul></details>`:''}
-    <div class="foot">路线与车程为 OSRM 路网估算（长途 +15% 余量、城市 +30%），不含实时路况与过路费。厦门、汕头、深圳的日期和住宿已确认，但每日游玩待规划，页面不列早期候选景点。园区 / 景点坐标为公开地图检索参考，请按 POI 名称复核入口与停车收费。底图 © 高德地图。城市海报仿照 maptoposter（MIT）的风格绘制，数据 © OpenStreetMap contributors，瓦片来自 OpenFreeMap。</div>`;
+    <div class="foot">路线与车程为 OSRM 路网估算（长途 +15% 余量、城市 +30%），不含实时路况与过路费。温州（南雁荡）、福州（平潭）、厦门、汕头、深圳的每日游玩已排到半天一级；湛江、徐闻只留半天，酒店与会面仍未落实。园区 / 景点坐标为公开地图检索参考，请按 POI 名称复核入口与停车收费。底图 © 高德地图。城市海报仿照 maptoposter（MIT）的风格绘制，数据 © OpenStreetMap contributors，瓦片来自 OpenFreeMap。</div>`;
   show(h, '苏州到五指山自驾');
 }
 
@@ -464,7 +465,7 @@ function city(s){
     ${s.note&&!s.planning?`<p class="note">${s.note}</p>`:''}
     ${s.planning?`<div class="planning"><b>每日游玩：${s.planning}</b><p>${s.note}</p><p>页面暂不列景点，避免把早期搜集的候选写成确定安排；确定后再补地点、预约和车程。</p></div>`:''}
     ${s.flex&&s.flex.length?`<section class="note"><h3>机动 / 待确认事项</h3>${s.flex.map(f=>`<div class="task"><b>${f.name}</b>${st(f.status)}<div class="tip">${f.note}</div></div>`).join('')}</section>`:''}
-    ${s.food&&s.food.length?`<section class="note"><h3>吃什么（自己找附近店）</h3><ul class="food">${s.food.map(t=>`<li>${t}</li>`).join('')}</ul><p class="tip">三餐不排进日程、不订位：按当天位置就近吃，晚饭多数回住处简单解决。</p></section>`:''}
+    ${s.food&&s.food.length?`<section class="note"><h3>吃什么（自己找附近店）</h3><ul class="food">${s.food.map(t=>`<li>${t}</li>`).join('')}</ul><p class="tip">三餐一般不排进日程、不订位：按当天位置就近吃，晚饭多数回住处简单解决。汕头是例外——几顿饭按伯伯和易嘉的清单定了店，日程里标「已定餐」。</p></section>`:''}
     ${nightDays.length?`<p><a class="pill" href="#/days/${nightDays[0]}">看这几天的分时日程 →</a></p>`:''}
     ${s.spots.length?`<h3>已列入的地点</h3>
     <div class="filters" role="group" aria-label="按兴趣筛选">${F.map(([w,n])=>`<button data-f="${w}" class="${filter===w?'on':''}" aria-pressed="${filter===w}">${n}<small>${count(w)}</small></button>`).join('')}</div>`:''}`;
@@ -507,7 +508,9 @@ function cityMap(s){
   });
   refreshPoints();
   renderLegend(s);
-  fitMap(L.latLngBounds(pts.map(ll)),{paddingTopLeft:[34,64],paddingBottomRight:[34,170],maxZoom:pts.length>1?14:11,duration:.45});
+  // 远郊点（平潭、南雁荡这类当天往返的）不参与初始取景，免得整城缩成一团；点卡片仍会移过去
+  const base = s.lnglat, near = pts.filter(p => Math.max(Math.abs(p[0]-base[0]), Math.abs(p[1]-base[1])) < 0.5);
+  fitMap(L.latLngBounds((near.length>1?near:pts).map(ll)),{paddingTopLeft:[34,64],paddingBottomRight:[34,170],maxZoom:pts.length>1?14:11,duration:.45});
 }
 function hl(j){
   document.querySelectorAll('.spot').forEach(e=>e.classList.toggle('hl',+e.dataset.j===j));
@@ -543,7 +546,7 @@ function days(focus){
       const target = i===day.items.length ? atStop : placeFor(g.pos[i]);
       return target?.nav || target?.name || nameAt(i);
     };
-    const hopHtml = x => x ? `<div class="hop"><span></span><span></span><span>${x.ferry?'⛴ 轮渡过海':`🚗 ${fmtH(x.min)} · ${x.km} km · <a href="${amapQ(searchAt(x.b))}" target="_blank" rel="noopener">高德搜索</a>`}</span></div>` : '';
+    const hopHtml = x => x ? `<div class="hop"><span></span><span></span><span>${x.ferry?'⛴ 轮渡过海':x.walk?`🚶 步行 ${x.min} 分钟 · ${x.km} km`:`🚗 ${fmtH(x.min)} · ${x.km} km · <a href="${amapQ(searchAt(x.b))}" target="_blank" rel="noopener">高德搜索</a>`}</span></div>` : '';
     let n = 0;
     h += `<section class="day" id="d-${day.d}" data-d="${day.d}"><header><span class="dn">D${di+1}</span><span><span class="dt">${md(dt)} 周${WD[dt.getDay()]}</span> <span class="dc">${atStop.city.split(' ')[0]}</span>${st(day.status)}</span>
       <span class="sum ${dd.min>=240?'long':''}">${Math.round(dd.km||0)?`开车 ${fmtH(dd.min)} · ${Math.round(dd.km)} km`:'今天不开车'}</span><button class="pill showday" data-showday="${day.d}">🗺 在地图上看这一天</button></header>
@@ -554,7 +557,7 @@ function days(focus){
       const p = g.pos[i]; if(p && !(i===fl && g.start)) h += hopHtml(hopTo(i));
       const pin = p ? ((p.ref||'').startsWith('base:') ? '<span class="pin home" title="住处">住</span>' : (p.ref ? `<span class="pin">${++n}</span>` : '<span class="pin none"></span>')) : '<span class="pin none"></span>';
       h += `<li class="it"><span class="tm">${it.t}</span>${pin}
-        <span class="what">${it.k==='meet'?'<em class="kmeet">会面</em>':it.k==='visit'?'<em class="kvisit">参访</em>':''}<b>${p?itemTitle(day,it,p):it.name}</b>${p&&searchAt(i)?`<a class="place-link" href="${amapQ(searchAt(i))}" target="_blank" rel="noopener">高德</a>`:''}${it.dur?`<small>约 ${fmtH(it.dur)}</small>`:''}${it.note?`<div>${it.note}</div>`:''}</span></li>`;
+        <span class="what">${it.k==='meet'?'<em class="kmeet">会面</em>':it.k==='visit'?'<em class="kvisit">参访</em>':it.k==='meal'?'<em class="kmeal">已定餐</em>':''}<b>${p?itemTitle(day,it,p):it.name}</b>${p&&searchAt(i)?`<a class="place-link" href="${amapQ(searchAt(i))}" target="_blank" rel="noopener">高德</a>`:''}${it.dur?`<small>约 ${fmtH(it.dur)}</small>`:''}${it.note?`<div>${it.note}</div>`:''}</span></li>`;
     });
     if(g.end) h += hopHtml(hopTo(day.items.length)) + `<li class="it"><span class="tm"></span><span class="pin none"></span><span class="what" style="color:var(--muted)">回${nameAt(day.items.length)}</span></li>`;
     h += `</ol></section>`;

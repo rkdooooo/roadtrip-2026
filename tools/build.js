@@ -94,11 +94,15 @@ async function get(url) { for (let i = 0; i < 3; i++) { try { const j = await (a
         const q = [A, ...via, B].map(gcj2wgs).map(x => x.map(r5).join(',')).join(';');
         const r = (await get(`${OSRM}/route/v1/driving/${q}?overview=full&geometries=geojson`)).routes[0];
         const km = r.distance / 1000;
-        memo[key] = { km: km < 10 ? Math.round(km * 10) / 10 : Math.round(km), min: Math.max(5, Math.round(r.duration * (km > 60 ? LONG_PACE : CITY_PACE) / 300) * 5),
+        // 路网数据里少数桥隧（如平潭海峡公铁大桥）速度标得极低，长途平均低于 45 km/h 基本是数据错误，按 65 km/h 兜底
+        let min = Math.max(5, Math.round(r.duration * (km > 60 ? LONG_PACE : CITY_PACE) / 300) * 5);
+        if (km > 60 && km / (r.duration / 3600) < 45) min = Math.max(5, Math.round(km / 65 * 60 / 5) * 5);
+        memo[key] = { km: km < 10 ? Math.round(km * 10) / 10 : Math.round(km), min,
           path: simplify(r.geometry.coordinates.map(wgs2gcj), 0.0008).map(x => x.map(r5)) };
         await sleep(350);
       }
-      hops.push({ a: ia, b: ib, ...memo[key] });
+      const isWalk = !!(day.items[ib] && day.items[ib].walk);
+      hops.push({ a: ia, b: ib, ...memo[key], ...(isWalk ? { walk: true, min: Math.max(5, Math.round(memo[key].km / 4.5 * 60 / 5) * 5) } : {}) });
     }
     days[day.d] = { pos, hops, start: extra[-1] || null, end: extra[day.items.length] || null };
     const tot = hops.reduce((t, h) => t + (h.ferry ? 0 : h.min), 0);
