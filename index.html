@@ -207,6 +207,50 @@ dialog.lb .x{position:absolute;top:-14px;right:-14px;width:40px;height:40px;bord
 .map-popup-link{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .leaflet-popup-content{font:13.5px/1.55 var(--sans);margin:10px 14px}
 .leaflet-popup-content b{font-family:var(--serif)}
+/* 预订日历 */
+.cal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;margin:14px 0}
+.cal .wk,.cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wk div{text-align:center;font-size:12px;color:var(--muted);padding:0 0 3px}
+.cal .grid>span{aspect-ratio:1/1}
+.cal button{position:relative;aspect-ratio:1/1;border:1px solid transparent;background:transparent;border-radius:9px;font:500 13px/1 var(--sans);color:var(--ink);display:grid;place-items:center;font-variant-numeric:tabular-nums;transition:background-color var(--dur) var(--ease)}
+.cal button:hover{background:var(--chip)}
+.cal button.trip{background:rgba(46,91,68,.055);box-shadow:inset 0 0 0 1px var(--line)}
+.cal button.mute{opacity:.4}
+.cal button.has{background:var(--chip);font-weight:700}
+.cal button.has::after{content:"";position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--home)}
+.cal button.has.k-ferry::after{background:var(--ferry)}
+.cal button.has.k-ticket::after{background:var(--accent)}
+.cal button.has.k-visit::after{background:var(--warn)}
+.cal button.has.k-stay::after{background:var(--hotel)}
+.cal .key{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--muted)}
+.cal .key span{display:inline-flex;align-items:center;gap:5px}
+.cal .key i{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--muted)}
+.cal .key i.ferry{background:var(--ferry)} .cal .key i.ticket{background:var(--accent)} .cal .key i.visit{background:var(--warn)} .cal .key i.stay{background:var(--hotel)}
+.bk{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:12px;padding:10px 13px;margin:8px 0;scroll-margin-top:80px}
+.bk.k-ferry{border-left-color:var(--ferry)} .bk.k-ticket{border-left-color:var(--accent)}
+.bk.k-visit{border-left-color:var(--warn)} .bk.k-stay{border-left-color:var(--hotel)} .bk.k-table{border-left-color:var(--home)}
+.bk b{font-family:var(--serif);font-size:15.5px}
+.bk .row2{font-size:13px;color:var(--muted);margin-top:4px;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:2px 10px}
+.bk .row2 em{font-style:normal;color:var(--ink);font-weight:600}
+.kindtag{font:600 11.5px/1.7 var(--sans);border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:2px;color:var(--muted)}
+.k-ferry .kindtag{color:var(--ferry)} .k-ticket .kindtag{color:var(--accent)}
+.k-visit .kindtag{color:var(--warn)} .k-stay .kindtag{color:var(--hotel)} .k-table .kindtag{color:var(--home)}
+.bk.flash{box-shadow:var(--shadow);border-color:var(--accent)}
+.plans{margin:14px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px}
+.plans>summary{font-family:var(--serif);font-weight:700;font-size:16px}
+.cmp{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0 4px}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:left;vertical-align:top}
+.cmp thead th{font-size:12.5px;color:var(--muted)}
+.cmp th[scope],.cmp tbody th{font-weight:500;color:var(--muted);white-space:nowrap}
+.cmp .cur{color:var(--ink);background:rgba(46,91,68,.06)}
+.plan{margin:14px 0 0;padding-top:10px;border-top:1px dashed var(--line)}
+.plan h3{margin:0 0 2px}
+.plan .pday{margin:10px 0 0}
+.plan .pday b{font-family:var(--serif);font-size:14.5px}
+.plan .pday .km{font-size:12.5px;color:var(--muted);margin-left:8px;font-variant-numeric:tabular-nums}
+.plan ol{list-style:none;margin:4px 0 0;padding:0;font-size:13px;color:var(--muted)}
+.plan li{display:grid;grid-template-columns:3.4em 1fr;gap:8px;padding:1px 0}
+.plan li span{font-variant-numeric:tabular-nums;color:var(--ink)}
 /* ---- 手机：整页滚动、底部导航、大字号、大按钮 ---- */
 .bnav{display:none}
 @media (max-width:820px){
@@ -278,7 +322,7 @@ dialog.lb .x{position:absolute;top:-14px;right:-14px;width:40px;height:40px;bord
     <button type="button" class="pill map-close" id="map-close">← 返回行程</button>
   </div>
 </div>
-<nav class="bnav" id="bnav" aria-label="页面"><a href="#/"><span>🗺</span>路线</a><a href="#/days"><span>📅</span>日程</a><a href="#/charts"><span>📊</span>图表</a><button type="button" id="map-open" aria-controls="map-shell" aria-expanded="false"><span>📍</span>地图</button></nav>
+<nav class="bnav" id="bnav" aria-label="页面"><a href="#/"><span>🗺</span>路线</a><a href="#/days"><span>📅</span>日程</a><a href="#/book"><span>🎫</span>预订</a><a href="#/charts"><span>📊</span>图表</a><button type="button" id="map-open" aria-controls="map-shell" aria-expanded="false"><span>📍</span>地图</button></nav>
 <dialog class="lb" id="lb" aria-label="城市海报"><button class="x" id="lbx" aria-label="关闭">×</button><img id="lbimg" alt=""></dialog>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="trip-data.js?v=11"></script>
@@ -420,7 +464,7 @@ function focusPoint(index){
 $('#map-day').onchange = e => selectRoute?.(e.target.value);
 $('#map-point').onchange = e => { if(e.target.value!=='') focusPoint(Number(e.target.value)); };
 
-const tabs = cur => `<nav class="tabs" aria-label="页面">${[['','路线'],['days','日程'],['charts','图表']].map(([h,n])=>`<a href="#/${h}" ${cur===h?'aria-current="page"':''}>${n}</a>`).join('')}</nav>`;
+const tabs = cur => `<nav class="tabs" aria-label="页面">${[['','路线'],['days','日程'],['book','预订'],['charts','图表']].map(([h,n])=>`<a href="#/${h}" ${cur===h?'aria-current="page"':''}>${n}</a>`).join('')}</nav>`;
 
 // ---- 路线（总览） ----
 function overview(){
@@ -441,7 +485,7 @@ function overview(){
   });
   h += `</ol><details><summary>出发前要知道</summary><ul>${T.assumptions.concat(T.tips).map(t=>`<li>${t}</li>`).join('')}</ul></details>
     ${S.some(x=>x.nav||x.park)?`<details><summary>住处 / 途经点：导航与停车</summary><ul>${S.filter(x=>x.nav||x.park).map(x=>`<li><b>${x.city} · ${x.name}</b>${st(x.status)}：导航「${x.nav}」${x.navll?`（${x.navll[1]}, ${x.navll[0]}）`:''}${x.park?`；停车：${x.park.name}${x.park.fee?`（${x.park.fee}）`:''} · <a href="${amapQ(x.park.nav)}" target="_blank" rel="noopener">高德搜停车场</a>`:''}${x.hours?'；'+x.hours:''}${x.ticket?'；'+x.ticket:''}</li>`).join('')}</ul></details>`:''}
-    <div class="foot">路线与车程为 OSRM 路网估算（长途 +15% 余量、城市 +30%），不含实时路况与过路费。温州（南雁荡）、福州（平潭）、厦门、汕头、深圳的每日游玩已排到半天一级；湛江、徐闻只留半天，酒店与会面仍未落实。园区 / 景点坐标为公开地图检索参考，请按 POI 名称复核入口与停车收费。底图 © 高德地图。城市海报仿照 maptoposter（MIT）的风格绘制，数据 © OpenStreetMap contributors，瓦片来自 OpenFreeMap。</div>`;
+    <div class="foot">路线与车程为 OSRM 路网估算（长途 +15% 余量、城市 +30%），不含实时路况与过路费。温州（南雁荡）、福州（平潭）、厦门、汕头、深圳的每日游玩已排到半天一级；12/29 之后按方案 A（茂名过夜）排，方案 B 在日程页可对比。茂名、湛江、徐闻、海口的酒店与海大会面仍未落实。园区 / 景点坐标为公开地图检索参考，请按 POI 名称复核入口与停车收费。底图 © 高德地图。城市海报仿照 maptoposter（MIT）的风格绘制，数据 © OpenStreetMap contributors，瓦片来自 OpenFreeMap。</div>`;
   show(h, '苏州到五指山自驾');
 }
 
@@ -526,6 +570,20 @@ function itemTitle(day, it, pos){
   if(it.name) return it.name;
   const [sid,j] = pos.ref.split(':'); return byId[sid].spots[+j].name;
 }
+function plansBlock(){
+  const P = T.plans; if(!P) return '';
+  const rows = P.rows.slice(1), head = P.rows[0];
+  return `<details class="plans" id="plans"><summary>12/28 之后有两条走法 · 茂名过夜 还是 直开湛江（点开对比）</summary>
+    <p class="sub">${P.intro}</p>
+    <table class="cmp"><thead><tr>${head.map((c,k)=>`<th${k===1?' class="cur"':''}>${c}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r=>`<tr>${r.map((c,k)=>k?`<td${k===1?' class="cur"':''}>${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table>
+    ${P.options.map(o=>`<div class="plan"><h3>${o.name}<span class="badge">${o.badge}</span></h3><p class="sub" style="margin:2px 0 0">${o.lead}</p>
+      ${o.days.map(x=>{const dd=dOf(x.d);return `<div class="pday"><b>${md(dd)} 周${WD[dd.getDay()]} · ${x.head}</b><span class="km">${x.km}</span>
+        <ol>${x.items.map(([t,n])=>`<li><span>${t}</span><span>${n}</span></li>`).join('')}</ol></div>`}).join('')}
+    </div>`).join('')}
+    <p class="sub" style="margin-top:12px">两条都从「12/28 早上参访清华 → 顺德午饭」起算；不用的那一套直接删掉即可。改主意随时说，我把日程整体切过去。</p>
+  </details>`;
+}
 function days(focus){
   resetMap();
   setMapDays(SCH.map(day=>day.d), d=>{
@@ -538,7 +596,7 @@ function days(focus){
     }
   }, focus, '全程地图');
   let h = tabs('days') + `<div class="toolbar"><h2>逐日日程</h2><button class="pill" id="print">打印 / 存 PDF</button></div>
-    <p class="sub">时间与顺序按状态标注；车程为 OSRM 路网估算，出发前请用高德 / 腾讯地图核对实时路况。点某一天可查看地点。</p>`;
+    <p class="sub">时间与顺序按状态标注；车程为 OSRM 路网估算，出发前请用高德 / 腾讯地图核对实时路况。点某一天可查看地点。</p>` + plansBlock();
   h += `<label class="date-jump">跳到日期<select id="date-jump"><option value="">选择日期</option>
     ${SCH.map(day=>`<option value="${day.d}" ${day.d===focus?'selected':''}>${md(dOf(day.d))} · ${byId[day.at].city}</option>`).join('')}</select></label>`;
   SCH.forEach((day,di)=>{
@@ -553,7 +611,7 @@ function days(focus){
     let n = 0;
     h += `<section class="day" id="d-${day.d}" data-d="${day.d}"><header><span class="dn">D${di+1}</span><span><span class="dt">${md(dt)} 周${WD[dt.getDay()]}</span> <span class="dc">${atStop.city.split(' ')[0]}</span>${st(day.status)}</span>
       <span class="sum ${dd.min>=240?'long':''}">${Math.round(dd.km||0)?`开车 ${fmtH(dd.min)} · ${Math.round(dd.km)} km`:'今天不开车'}</span><button class="pill showday" data-showday="${day.d}">🗺 在地图上看这一天</button></header>
-      ${day.note?`<p class="sub" style="margin:4px 0 0">${day.note}</p>`:''}<ol class="items">`;
+      ${day.note?`<p class="sub" style="margin:4px 0 0">${day.note}</p>`:''}${day.d==='2026-12-28'?'<button class="pill" type="button" data-plans style="margin-top:6px">对比方案 B（直开湛江、海口过夜）</button>':''}<ol class="items">`;
     if(g.start) h += `<li class="it"><span class="tm"></span><span class="pin none"></span><span class="what" style="color:var(--muted)">从${nameAt(-1)}出发</span></li>` + hopHtml(hopTo(day.items.findIndex((_,i)=>g.pos[i])));
     const fl = day.items.findIndex((_,i)=>g.pos[i]);
     day.items.forEach((it,i)=>{
@@ -682,11 +740,63 @@ function charts(){
   ['#c1','#c2','#c3'].forEach(id=>tipFor($(id)));
 }
 
+// ---- 预订日历 ----
+const KIND = {ferry:['船票','k-ferry'],ticket:['票 / 预约','k-ticket'],visit:['报备 / 接待','k-visit'],stay:['住宿','k-stay'],table:['订位','k-table']};
+function bookList(){
+  const B = (T.bookings||[]).slice().sort((x,y)=>(x.d+(x.t||'')).localeCompare(y.d+(y.t||'')));
+  const by = {}; B.forEach(b=>{(by[b.d] = by[b.d]||[]).push(b)});
+  return {B, by};
+}
+function bookCards(list){
+  return list.map(b=>`<div class="bk ${KIND[b.kind][1]}" id="bk-${b.d}-${b.what.slice(0,6)}">
+    <div><span class="kindtag">${KIND[b.kind][0]}</span><b>${b.what}</b></div>
+    <div class="row2"><span>什么时候办</span><span><em>${b.open}</em></span>
+      <span>用在哪天</span><span>${b.use}</span>
+      <span>怎么买</span><span>${b.how}</span>
+      ${b.note?`<span>注意</span><span>${b.note}</span>`:''}</div></div>`).join('');
+}
+function books(){
+  resetMap(); fitMap(allBounds(),{padding:[30,30],duration:.6});
+  const {B,by} = bookList(), pad = n => String(n).padStart(2,'0');
+  const first = new Date(2026,11,1), lead = first.getDay();
+  let cells = '';
+  for(let k=0;k<lead;k++) cells += '<span></span>';
+  for(let n=1;n<=31;n++){
+    const iso = `2026-12-${pad(n)}`, has = by[iso], trip = iso>=T.startDate && iso<='2026-12-30';
+    cells += `<button type="button" class="${has?('has '+(KIND[has[0].kind]||KIND.ticket)[1]):''}${trip?' trip':''}${(has||trip)?'':' mute'}" data-bk="${iso}" aria-label="12 月 ${n} 日${has?'，有 '+has.length+' 件要办':''}">${n}</button>`;
+  }
+  const groups = Object.keys(by).sort().map(dt=>{
+    const dd = dOf(dt);
+    return `<div id="g-${dt}"><h3>${md(dd)} 周${WD[dd.getDay()]}<span class="badge">${by[dt].length} 件</span></h3>${bookCards(by[dt])}</div>`;
+  }).join('');
+  const stays = stayStops.map(s=>`<tr><td>${md(s._in)}–${md(s._out)}</td><td>${s.city}</td><td>${s.lodging||s.name}</td></tr>`).join('');
+  const onsite = (T.onsite||[]).map(([d,t,n])=>`<tr><td>${d}</td><td>${t}</td><td>${n}</td></tr>`).join('');
+  const soonest = B[0], latest = B[B.length-1];
+  const h = tabs('book') + `<h2 style="margin-top:14px">预订日历</h2>
+    <p class="sub">只有这些事必须提前办：船票、要预约的馆、要报备的参访、住宿和包间。其余门票都是现场买。逐条写着「什么时候能买、用在哪天」，按日期排好了。</p>
+    <div class="stats"><div class="stat"><b>${B.length}</b><span>件要提前办</span></div>
+      <div class="stat"><b>${md(dOf(soonest.d))}</b><span>最早一件</span></div>
+      <div class="stat"><b>${md(dOf(latest.d))}</b><span>最晚一件</span></div></div>
+    <div class="cal"><div class="wk">${'日一二三四五六'.split('').map(x=>`<div>${x}</div>`).join('')}</div>
+      <div class="grid">${cells}</div>
+      <div class="key"><span><i class="ferry"></i>船票</span><span><i class="ticket"></i>票 / 预约</span><span><i class="visit"></i>报备 / 接待</span><span><i class="stay"></i>住宿</span><span>方框＝行程内的日子</span><span>点日期跳到当天</span></div></div>
+    ${groups}
+    <h3>不用提前办，现场买票或免费</h3>
+    <div class="cal" style="padding:6px 10px"><table class="cmp" style="margin:0"><thead><tr><th>日期</th><th>地点</th><th>怎么进</th></tr></thead><tbody>${onsite}</tbody></table></div>
+    <h3>住宿一览</h3>
+    <div class="cal" style="padding:6px 10px"><table class="cmp" style="margin:0"><thead><tr><th>日期</th><th>城市</th><th>住处</th></tr></thead><tbody>${stays}</tbody></table></div>
+    <p class="sub" style="margin-top:14px">船票、预约的规则来自各运营方公开公告（2026 年版），出发前一周再核对一次：轮渡预售期、博物馆放票时间都可能临时调整。</p>`;
+  show(h, '预订 · 苏州到五指山自驾');
+  document.querySelectorAll('[data-bk]').forEach(btn=>{
+    btn.onclick = () => { const g = document.getElementById('g-'+btn.dataset.bk); if(g){ g.scrollIntoView({block:'start'}); g.querySelectorAll('.bk').forEach(x=>{x.classList.add('flash'); setTimeout(()=>x.classList.remove('flash'),1200)}); } };
+  });
+}
+
 // ---- 路由与事件 ----
 const mobile = () => matchMedia('(max-width:820px)').matches;
 function show(h, title){
   $('#panel').innerHTML = h; $('#panel').scrollTop = 0; document.title = title;
-  const a = location.hash.replace(/^#\/?/,'').split('/')[0], cur = a==='days'||a==='charts' ? a : '';
+  const a = location.hash.replace(/^#\/?/,'').split('/')[0], cur = a==='days'||a==='charts'||a==='book' ? a : '';
   document.querySelectorAll('#bnav a').forEach(x=>{ if(x.getAttribute('href')==='#/'+cur) x.setAttribute('aria-current','page'); else x.removeAttribute('aria-current'); });
   if(mobile()) window.scrollTo(0,0);
 }
@@ -715,6 +825,7 @@ function go(id){ location.hash = '#/'+(id||''); }
 function render(){
   const path = location.hash.replace(/^#\/?/,''), [a,b] = path.split('/');
   if(a==='days') return days(b);
+  if(a==='book') return books();
   if(a==='charts') return charts();
   const s = stayStops.find(c=>c.id===a); s ? city(s) : overview();
 }
@@ -722,6 +833,7 @@ $('#panel').addEventListener('click', e=>{
   const g = e.target.closest('[data-go]'); if(g){ go(g.dataset.go); return; }
   const f = e.target.closest('[data-f]'); if(f){ filter=f.dataset.f; render(); return; }
   const pz = e.target.closest('[data-poster]'); if(pz){ $('#lbimg').src='posters/'+pz.dataset.poster+'.webp'; $('#lbimg').alt=pz.getAttribute('aria-label'); $('#lb').showModal(); return; }
+  if(e.target.closest('[data-plans]')){ const el=document.getElementById('plans'); if(el){ el.open = true; el.scrollIntoView({block:'start'}); } return; }
   if(e.target.closest('a')) return;
   const sd = e.target.closest('[data-showday]'); if(sd){ focusDay(sd.dataset.showday); toMap(sd); return; }
   const dh = e.target.closest('.day'); if(dh){ if(!mobile()) focusDay(dh.dataset.d); return; }
