@@ -512,7 +512,7 @@ function cityMap(s){
   renderLegend(s);
   // 远郊点（平潭、南雁荡这类当天往返的）不参与初始取景，免得整城缩成一团；点卡片仍会移过去
   const base = s.lnglat, dist = p => Math.max(Math.abs(p[0]-base[0]), Math.abs(p[1]-base[1]));
-  const near = pts.filter(p => dist(p) < 0.22);   // 约 24 公里以内：市区和近郊
+  const near = pts.filter(p => dist(p) < 0.35);   // 约 38 公里以内：市区和近郊
   fitMap(L.latLngBounds((near.length>1?near:pts).map(ll)),{paddingTopLeft:[34,64],paddingBottomRight:[34,170],maxZoom:pts.length>1?14:11,duration:.45});
 }
 function hl(j){
