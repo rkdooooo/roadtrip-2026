@@ -1284,3 +1284,52 @@ window.SCHEDULE = [
     ]
   }
 ];
+
+
+// 方案 B 只替换 12/28 午饭后的行程。共用条目随方案 A 的日程更新。
+{
+  const common = window.SCHEDULE.find(day => day.d === '2026-12-28');
+  const stops = window.TRIP.stops;
+  const byId = Object.fromEntries(stops.map(s => [s.id, s]));
+  const zhanjiang = {
+    ...byId.zhanjiang, type:'hotel', nights:1, status:'tbd', name:'湛江霞山（酒店待定）',
+    lodging:'霞山，酒店待定',
+    note:'12/28 从顺德直接到霞山过夜，12/29 上午去广东海洋大学，午饭后前往徐闻县城过夜。',
+    drive:{waypoints:byId.maoming.drive.waypoints, via:'经顺德大良'},
+    spots:byId.zhanjiang.spots.filter(p => p.name.includes('广东海洋大学'))
+  };
+  const tail = [
+    {
+      d:'2026-12-28', at:'zhanjiang', status:'tentative',
+      note:'顺德午饭后直开湛江，途中留出服务区休息时间。',
+      items:[
+        ...common.items.slice(0, common.items.findIndex(it => it.base === 'maoming') - 1),
+        {t:'13:00', k:'drive', name:'顺德出发去湛江'},
+        {t:'18:20', base:'zhanjiang', k:'stay', name:'预计到霞山，入住（酒店待定）'},
+        {t:'19:00', k:'meal', name:'晚饭：白切鸡或炭烧生蚝'}
+      ]
+    },
+    {
+      d:'2026-12-29', at:'xuwen', status:'tentative',
+      note:'上午参访海大（待对方确认），午饭后去徐闻。早到可先入住休息，次日再过海。',
+      items:[
+        {t:'08:20', base:'zhanjiang', k:'drive', name:'霞山出发去海大'},
+        {t:'09:00', city:'zhanjiang', s:'广东海洋大学', k:'meet', dur:90, note:'请对接人确认上午会面并代办入校。'},
+        {t:'11:00', k:'meal', name:'海大午饭'},
+        {t:'12:00', k:'drive', name:'午饭后前往徐闻县城'},
+        {t:'下午', base:'xuwen', k:'stay', name:'抵达徐闻，入住休息（酒店待定）', note:'早到就先休息。核对次日早班船的订单、港口和进港时间。'}
+      ]
+    },
+    window.SCHEDULE.find(day => day.d === '2026-12-30')
+  ];
+  const variantStops = stops.filter(s => s.id !== 'maoming').map(s => {
+    if(s.id === 'zhanjiang') return zhanjiang;
+    if(s.id === 'xuwen') return {
+      ...s,
+      note:'12/29 午饭后抵达徐闻，早到可入住休息。12/30 早上按船票订单去徐闻港。',
+      spots:[]
+    };
+    return s;
+  });
+  window.PLAN_B = {stops:variantStops, schedule:window.SCHEDULE.filter(d => d.d < common.d).concat(tail)};
+}
