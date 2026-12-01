@@ -207,6 +207,19 @@ dialog.lb .x{position:absolute;top:-14px;right:-14px;width:40px;height:40px;bord
 .map-popup-link{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .leaflet-popup-content{font:13.5px/1.55 var(--sans);margin:10px 14px}
 .leaflet-popup-content b{font-family:var(--serif)}
+/* 12/29 傍晚的分岔：住徐闻 / 住霞山 */
+.fork{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:12px 14px 10px;margin:10px 0 14px}
+.fork h3{margin:0;font-size:15.5px;line-height:1.4}
+.fork .lead{margin:4px 0 8px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.fork .row{display:grid;grid-template-columns:20px minmax(0,1fr);gap:3px 9px;padding:8px 0 9px;border-top:1px solid var(--line)}
+.fork .row h4{grid-column:1/-1;margin:0 0 1px;font:600 12px/1.6 var(--sans);color:var(--muted);letter-spacing:.02em}
+.fork .row em{font:700 11px/1.75 var(--sans);font-style:normal;text-align:center;color:var(--accent);background:var(--chip);border-radius:99px;align-self:start}
+.fork .row p{margin:0;font-size:13.5px;line-height:1.55}
+.fork .row p b{font-family:var(--sans)}
+.fork .rec{margin:9px 0 0;font-size:13.5px;line-height:1.65}
+.fork .rec b{font-family:var(--sans)}
+.fork .rec em{font-style:normal;color:var(--accent);font-weight:600}
+.fork .warn{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--warn)}
 /* 预订日历 */
 .cal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;margin:14px 0}
 .cal .wk,.cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -314,9 +327,9 @@ dialog.lb .x{position:absolute;top:-14px;right:-14px;width:40px;height:40px;bord
 <nav class="bnav" id="bnav" aria-label="页面"><a href="#/"><span>🗺</span>路线</a><a href="#/days"><span>📅</span>日程</a><a href="#/book"><span>🎫</span>预订</a><a href="#/charts"><span>📊</span>图表</a><button type="button" id="map-open" aria-controls="map-shell" aria-expanded="false"><span>📍</span>地图</button></nav>
 <dialog class="lb" id="lb" aria-label="城市海报"><button class="x" id="lbx" aria-label="关闭">×</button><img id="lbimg" alt=""></dialog>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="trip-data.js?v=16"></script>
-<script src="schedule.js?v=16"></script>
-<script src="generated.js?v=16"></script>
+<script src="trip-data.js?v=18"></script>
+<script src="schedule.js?v=18"></script>
+<script src="generated.js?v=18"></script>
 <script>
 (function(){
 const T = window.TRIP, G = window.GEN || {legs:{},dist:{},days:{}};
@@ -567,6 +580,35 @@ function itemTitle(day, it, pos){
   if(it.name) return it.name;
   const [sid,j] = pos.ref.split(':'); return byId[sid].spots[+j].name;
 }
+// 12/29 傍晚分成两条：A 继续开到徐闻过夜、B 回霞山过夜；12/30 都过海，只是船班不同。
+// 表格分两段放：12/29 那天只看「今晚怎么过」，12/30 那天只看「早上怎么上船」，避免同一张表出现两次。
+function fork(d){
+  const P = T.plans; if(!P) return '';
+  const row = ([label,a,b]) => `<div class="row"><h4>${label}</h4><em>A</em><p>${a}</p><em>B</em><p>${b}</p></div>`;
+  const head = '';
+  if(d === P.branch){
+    return `<section class="fork" aria-label="12/29 傍晚的两条走法">
+      <h3>12/29 傍晚分岔：住徐闻，还是回霞山</h3>
+      <p class="lead">白天两条完全一样（08:00 中山出发 → 13:50 霞山 → 15:45 海大）。分岔只在海大结束之后；12/30 都过海，只是上的船不同。下面的时间轴按方案 B（回霞山）排。</p>
+      ${P.rows.slice(0,3).map(row).join('')}
+      <p class="rec"><b>A 的今晚：</b>16:45 海大结束 → 17:00 出发（131 公里、约 2 小时）→ 19:00 到徐闻县城入住 → 19:20 晚饭（徐闻羊粥 / 白切鸡 / 腌粉）→ 20:40 休息。</p>
+      <p class="rec"><b>怎么选：</b>${P.why}</p>
+      <p class="warn"><b>不是当天才定的事：</b>${P.deadline}</p>
+    </section>`;
+  }
+  if(d === '2026-12-30'){
+    return `<section class="fork" aria-label="12/30 上午的两条走法">
+      <h3>12/30 上午：取决于 12/29 住哪</h3>
+      <p class="lead">下面几行是两条路的完整对照；本页的时间轴按方案 B（住霞山）展开。</p>
+      ${P.rows.slice(3).map(row).join('')}
+      <p class="rec"><b>A 的 12/30：</b>06:50 早饭 → 07:05 出发（13 公里、16 分钟）→ 07:30 到港 → 09:00 船 → 10:40 靠泊 → 11:00 出发（199 公里、2 小时 45 分）→ 13:45 到家。</p>
+      <p class="rec"><b>班次：</b>${P.ferry.route}，${P.ferry.sail}；白天基本每小时 1–3 班——${P.ferry.times.slice(0,9).join('、')}…（${P.ferry.extra}）</p>
+      <p class="rec"><b>进港：</b>${P.ferry.rule}${P.ferry.port}。</p>
+      <p class="warn"><b>什么时候买：</b>${P.ferry.presale}。${P.ferry.price}。</p>
+    </section>`;
+  }
+  return '';
+}
 function days(focus){
   resetMap();
   setMapDays(SCH.map(day=>day.d), d=>{
@@ -594,7 +636,7 @@ function days(focus){
     let n = 0;
     h += `<section class="day" id="d-${day.d}" data-d="${day.d}"><header><span class="dn">D${di+1}</span><span><span class="dt">${md(dt)} 周${WD[dt.getDay()]}</span> <span class="dc">${atStop.city.split(' ')[0]}</span>${st(day.status)}</span>
       <span class="sum ${dd.min>=240?'long':''}">${!G.days[day.d]?'车程待生成':Math.round(dd.km||0)?`开车 ${fmtH(dd.min)} · ${Math.round(dd.km)} km`:'今天不开车'}</span><button class="pill showday" data-showday="${day.d}">🗺 在地图上看这一天</button></header>
-      ${day.note?`<p class="sub" style="margin:4px 0 0">${day.note}</p>`:''}<ol class="items">`;
+      ${day.note?`<p class="sub" style="margin:4px 0 0">${day.note}</p>`:''}${fork(day.d)}<ol class="items">`;
     if(g.start) h += `<li class="it"><span class="tm"></span><span class="pin none"></span><span class="what" style="color:var(--muted)">从${nameAt(-1)}出发</span></li>` + hopHtml(hopTo(day.items.findIndex((_,i)=>g.pos[i])));
     const fl = day.items.findIndex((_,i)=>g.pos[i]);
     day.items.forEach((it,i)=>{
