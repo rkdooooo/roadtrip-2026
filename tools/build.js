@@ -6,7 +6,7 @@ const dir = path.join(__dirname, '..');
 const ctx = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(dir, 'trip-data.js'), 'utf8'), ctx);
 vm.runInNewContext(fs.readFileSync(path.join(dir, 'schedule.js'), 'utf8'), ctx);
-const {TRIP, SCHEDULE, PLAN_B} = ctx.window;
+const T = ctx.window.TRIP, SCH = ctx.window.SCHEDULE;
 const LONG_PACE = 1.15, CITY_PACE = 1.3, OSRM = 'https://router.project-osrm.org';
 
 // ---- GCJ-02 <-> WGS-84 ----
@@ -34,44 +34,38 @@ function simplify(pts, eps = 0.0005) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function get(url) { for (let i = 0; i < 3; i++) { try { const j = await (await fetch(url)).json(); if (j.code === 'Ok') return j; } catch (e) {} await sleep(1500); } throw new Error('OSRM 失败：' + url); }
 
-const responses = new Map();
-async function routeData(url) {
-  if(!responses.has(url)) responses.set(url, await get(url));
-  return responses.get(url);
-}
-
-async function build(stops, schedule) {
+(async () => {
   const legs = {}, dist = {};
-  for (let i = 1; i < stops.length; i++) {
-    const a = stops[i - 1], b = stops[i];
+  for (let i = 1; i < T.stops.length; i++) {
+    const a = T.stops[i - 1], b = T.stops[i];
     if (a.type === 'ferry' && b.type === 'ferry') { // 过海：画直线，不走路网
       legs[b.id] = { km: b.drive.km, h: b.drive.h, ferry: true, path: [a.lnglat, b.lnglat] };
       continue;
     }
     const p = [a.lnglat, ...((b.drive && b.drive.waypoints) || []), b.lnglat].map(gcj2wgs)  // waypoints：强制途经点（如深中通道）
    .map(q => q.map(r5).join(',')).join(';');
-    const j = await routeData(`${OSRM}/route/v1/driving/${p}?overview=full&geometries=geojson`);
+    const j = await get(`${OSRM}/route/v1/driving/${p}?overview=full&geometries=geojson`);
     const r = j.routes[0];
     const path = simplify(r.geometry.coordinates.map(wgs2gcj)).map(q => q.map(r5));
     legs[b.id] = { km: Math.round(r.distance / 1000), h: Math.round(r.duration * LONG_PACE / 360) / 10, path };
     console.log(`→ ${b.city.padEnd(8, '　')} ${String(legs[b.id].km).padStart(4)} km  ${legs[b.id].h} h  (${path.length} 点)`);
     await sleep(400);
   }
-  for (const s of stops) {
+  for (const s of T.stops) {
     if (!s.spots || !s.spots.length) continue;
     const pts = [s.lnglat, ...s.spots.map(p => p.lnglat)].map(gcj2wgs).map(q => q.map(r5).join(','));
-    const j = await routeData(`${OSRM}/table/v1/driving/${pts.join(';')}?sources=0&annotations=duration,distance`);
+    const j = await get(`${OSRM}/table/v1/driving/${pts.join(';')}?sources=0&annotations=duration,distance`);
     dist[s.id] = s.spots.map((p, i) => p.d ? { km: p.d.km, min: p.d.min, est: true }
       : { km: Math.round(j.distances[0][i + 1] / 100) / 10, min: Math.max(5, Math.round(j.durations[0][i + 1] * CITY_PACE / 300) * 5) });
     await sleep(400);
   }
   // ---- 日程：解析每项的位置，计算相邻两个地点之间的车程 ----
-  const stopById = Object.fromEntries(stops.map(x => [x.id, x]));
+  const stopById = Object.fromEntries(T.stops.map(x => [x.id, x]));
   function resolve(day, it) {
     if (it.ll) return { ll: it.ll };
     if (it.base) return { ll: stopById[it.base].lnglat, ref: 'base:' + it.base };
     if (!it.s) return null;
-    const pools = [stopById[it.city || day.at], ...stops];
+    const pools = [stopById[it.city || day.at], ...T.stops];
     for (const st of pools) {
       const j = (st.spots || []).findIndex(p => p.name.startsWith(it.s) || p.name.includes(it.s));
       if (j >= 0) return { ll: st.spots[j].lnglat, ref: st.id + ':' + j };
@@ -79,11 +73,11 @@ async function build(stops, schedule) {
     throw new Error(`日程里找不到景点「${it.s}」（${day.d}）`);
   }
   const days = {}, memo = {};
-  for (let di = 0; di < schedule.length; di++) {
-    const day = schedule[di];
+  for (let di = 0; di < SCH.length; di++) {
+    const day = SCH[di];
     const pos = day.items.map(it => resolve(day, it));
     // 早上从前一晚的住处出发、晚上回当晚的住处：没写出来的这两段也要算（下标 -1 = 出门，items.length = 回住处）
-    const sleptAt = di ? schedule[di - 1].at : 'suzhou', firstLoc = pos.findIndex(p => p), lastLoc = pos.map(p => !!p).lastIndexOf(true);
+    const sleptAt = di ? SCH[di - 1].at : 'suzhou', firstLoc = pos.findIndex(p => p), lastLoc = pos.map(p => !!p).lastIndexOf(true);
     const extra = {};
     if (firstLoc >= 0 && !day.items[firstLoc].base) extra[-1] = { ll: stopById[sleptAt].lnglat, ref: 'base:' + sleptAt };
     if (lastLoc >= 0 && !day.items[lastLoc].base && stopById[day.at].type !== 'home') extra[day.items.length] = { ll: stopById[day.at].lnglat, ref: 'base:' + day.at };
@@ -98,7 +92,7 @@ async function build(stops, schedule) {
       const key = [A, ...via, B].join('|');
       if (!memo[key]) {
         const q = [A, ...via, B].map(gcj2wgs).map(x => x.map(r5).join(',')).join(';');
-        const r = (await routeData(`${OSRM}/route/v1/driving/${q}?overview=full&geometries=geojson`)).routes[0];
+        const r = (await get(`${OSRM}/route/v1/driving/${q}?overview=full&geometries=geojson`)).routes[0];
         const km = r.distance / 1000;
         // 路网数据里少数桥隧（如平潭海峡公铁大桥）速度标得极低，长途平均低于 45 km/h 基本是数据错误，按 65 km/h 兜底
         let min = Math.max(5, Math.round(r.duration * (km > 60 ? LONG_PACE : CITY_PACE) / 300) * 5);
@@ -114,16 +108,7 @@ async function build(stops, schedule) {
     const tot = hops.reduce((t, h) => t + (h.ferry ? 0 : h.min), 0);
     console.log(`${day.d}  ${hops.length} 段  开车约 ${Math.round(tot / 6) / 10} h`);
   }
-  return {legs,dist,days};
-}
-
-(async () => {
-  const a = await build(TRIP.stops,SCHEDULE);
-  const b = await build(PLAN_B.stops,PLAN_B.schedule);
-  // 两案共用相同的路网结果，仅存储 B 实际替换的部分。
-  const delta = (base,variant) => Object.fromEntries(Object.entries(variant).filter(([id,value])=>JSON.stringify(base[id])!==JSON.stringify(value)));
-  const planB = {legs:delta(a.legs,b.legs),dist:delta(a.dist,b.dist),days:delta(a.days,b.days)};
-  const out = `// 自动生成，勿手改：node tools/build.js（${new Date().toISOString().slice(0, 10)}，OSRM 路网）\nwindow.GEN=${JSON.stringify({ ...a, planB })};\n`;
+  const out = `// 自动生成，勿手改：node tools/build.js（${new Date().toISOString().slice(0, 10)}，OSRM 路网）\nwindow.GEN=${JSON.stringify({ legs, dist, days })};\n`;
   fs.writeFileSync(path.join(dir, 'generated.js'), out);
   console.log(`\n写入 generated.js（${(out.length / 1024).toFixed(0)} KB）`);
 })().catch(e => { console.error(e.message); process.exit(1); });
