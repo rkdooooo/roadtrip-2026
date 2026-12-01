@@ -327,9 +327,9 @@ dialog.lb .x{position:absolute;top:-14px;right:-14px;width:40px;height:40px;bord
 <nav class="bnav" id="bnav" aria-label="页面"><a href="#/"><span>🗺</span>路线</a><a href="#/days"><span>📅</span>日程</a><a href="#/book"><span>🎫</span>预订</a><a href="#/charts"><span>📊</span>图表</a><button type="button" id="map-open" aria-controls="map-shell" aria-expanded="false"><span>📍</span>地图</button></nav>
 <dialog class="lb" id="lb" aria-label="城市海报"><button class="x" id="lbx" aria-label="关闭">×</button><img id="lbimg" alt=""></dialog>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="trip-data.js?v=18"></script>
-<script src="schedule.js?v=18"></script>
-<script src="generated.js?v=18"></script>
+<script src="trip-data.js?v=19"></script>
+<script src="schedule.js?v=19"></script>
+<script src="generated.js?v=19"></script>
 <script>
 (function(){
 const T = window.TRIP, G = window.GEN || {legs:{},dist:{},days:{}};
@@ -585,23 +585,22 @@ function itemTitle(day, it, pos){
 function fork(d){
   const P = T.plans; if(!P) return '';
   const row = ([label,a,b]) => `<div class="row"><h4>${label}</h4><em>A</em><p>${a}</p><em>B</em><p>${b}</p></div>`;
-  const head = '';
   if(d === P.branch){
     return `<section class="fork" aria-label="12/29 傍晚的两条走法">
       <h3>12/29 傍晚分岔：住徐闻，还是回霞山</h3>
-      <p class="lead">白天两条完全一样（08:00 中山出发 → 13:50 霞山 → 15:45 海大）。分岔只在海大结束之后；12/30 都过海，只是上的船不同。下面的时间轴按方案 B（回霞山）排。</p>
+      <p class="lead">白天两条完全一样（08:00 中山出发 → 13:50 霞山 → 15:45 海大）。分岔只在海大结束之后；12/30 两案都坐 11:00 的船，到家都是 15:45。本页的时间轴按方案 B（回霞山）排。</p>
       ${P.rows.slice(0,3).map(row).join('')}
-      <p class="rec"><b>A 的今晚：</b>16:45 海大结束 → 17:00 出发（131 公里、约 2 小时）→ 19:00 到徐闻县城入住 → 19:20 晚饭（徐闻羊粥 / 白切鸡 / 腌粉）→ 20:40 休息。</p>
+      <p class="rec"><b>A 的今晚：</b>16:45 海大结束 → 17:00 出发（131 公里、约 2 小时）→ 19:00 到徐闻县城入住 → 19:20 晚饭（徐闻羊粥 / 白切鸡 / 腌粉）→ 20:40 休息，明天 09:00 才出发。</p>
       <p class="rec"><b>怎么选：</b>${P.why}</p>
-      <p class="warn"><b>不是当天才定的事：</b>${P.deadline}</p>
+      <p class="warn"><b>什么时候定：</b>${P.deadline}</p>
     </section>`;
   }
   if(d === '2026-12-30'){
     return `<section class="fork" aria-label="12/30 上午的两条走法">
       <h3>12/30 上午：取决于 12/29 住哪</h3>
-      <p class="lead">下面几行是两条路的完整对照；本页的时间轴按方案 B（住霞山）展开。</p>
+      <p class="lead">两案都坐 11:00 的船，区别只在早上几点起、开多远到港。本页的时间轴按方案 B（住霞山）展开。</p>
       ${P.rows.slice(3).map(row).join('')}
-      <p class="rec"><b>A 的 12/30：</b>06:50 早饭 → 07:05 出发（13 公里、16 分钟）→ 07:30 到港 → 09:00 船 → 10:40 靠泊 → 11:00 出发（199 公里、2 小时 45 分）→ 13:45 到家。</p>
+      <p class="rec"><b>两案相同：</b>${P.same}</p>
       <p class="rec"><b>班次：</b>${P.ferry.route}，${P.ferry.sail}；白天基本每小时 1–3 班——${P.ferry.times.slice(0,9).join('、')}…（${P.ferry.extra}）</p>
       <p class="rec"><b>进港：</b>${P.ferry.rule}${P.ferry.port}。</p>
       <p class="warn"><b>什么时候买：</b>${P.ferry.presale}。${P.ferry.price}。</p>
