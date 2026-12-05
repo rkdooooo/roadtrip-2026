@@ -327,9 +327,9 @@ dialog.lb .x{position:absolute;top:-14px;right:-14px;width:40px;height:40px;bord
 <nav class="bnav" id="bnav" aria-label="页面"><a href="#/"><span>🗺</span>路线</a><a href="#/days"><span>📅</span>日程</a><a href="#/book"><span>🎫</span>预订</a><a href="#/charts"><span>📊</span>图表</a><button type="button" id="map-open" aria-controls="map-shell" aria-expanded="false"><span>📍</span>地图</button></nav>
 <dialog class="lb" id="lb" aria-label="城市海报"><button class="x" id="lbx" aria-label="关闭">×</button><img id="lbimg" alt=""></dialog>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="trip-data.js?v=19"></script>
-<script src="schedule.js?v=19"></script>
-<script src="generated.js?v=19"></script>
+<script src="trip-data.js?v=20"></script>
+<script src="schedule.js?v=20"></script>
+<script src="generated.js?v=20"></script>
 <script>
 (function(){
 const T = window.TRIP, G = window.GEN || {legs:{},dist:{},days:{}};
@@ -495,7 +495,7 @@ function overview(){
   });
   h += `</ol><details><summary>出发前要知道</summary><ul>${T.assumptions.concat(T.tips).map(t=>`<li>${t}</li>`).join('')}</ul></details>
     ${S.some(x=>x.nav||x.park)?`<details><summary>住处 / 途经点：导航与停车</summary><ul>${S.filter(x=>x.nav||x.park).map(x=>`<li><b>${x.city} · ${x.name}</b>${st(x.status)}：导航「${x.nav}」${x.navll?`（${x.navll[1]}, ${x.navll[0]}）`:''}${x.park?`；停车：${x.park.name}${x.park.fee?`（${x.park.fee}）`:''} · <a href="${amapQ(x.park.nav)}" target="_blank" rel="noopener">高德搜停车场</a>`:''}${x.hours?'；'+x.hours:''}${x.ticket?'；'+x.ticket:''}</li>`).join('')}</ul></details>`:''}
-    <div class="foot">路线与车程为 OSRM 路网估算（长途 +15% 余量、城市 +30%），不含实时路况与过路费。温州（南雁荡）、福州（平潭）、厦门、汕头、深圳的每日游玩已排到半天一级；12/28 后的酒店与海大会面仍待确认。园区 / 景点坐标为公开地图检索参考，请按 POI 名称复核入口与停车收费。底图 © 高德地图。城市海报仿照 maptoposter（MIT）的风格绘制，数据 © OpenStreetMap contributors，瓦片来自 OpenFreeMap。</div>`;
+    <div class="foot">路线与车程为 OSRM 路网估算（长途 +15% 余量、城市 +30%），不含实时路况与过路费。温州（南雁荡）、福州（平潭）、厦门、汕头、深圳的每日游玩已排到半天一级；12/27 后的三家酒店（中山、湛江、徐闻）与 12/29 上午的海大会面仍待确认。园区 / 景点坐标为公开地图检索参考，请按 POI 名称复核入口与停车收费。底图 © 高德地图。城市海报仿照 maptoposter（MIT）的风格绘制，数据 © OpenStreetMap contributors，瓦片来自 OpenFreeMap。</div>`;
   show(h, '苏州到五指山自驾');
 }
 
@@ -587,10 +587,10 @@ function fork(d){
   const row = ([label,a,b]) => `<div class="row"><h4>${label}</h4><em>A</em><p>${a}</p><em>B</em><p>${b}</p></div>`;
   if(d === P.branch){
     return `<section class="fork" aria-label="12/29 傍晚的两条走法">
-      <h3>12/29 傍晚分岔：住徐闻，还是回霞山</h3>
-      <p class="lead">白天两条完全一样（08:00 中山出发 → 13:50 霞山 → 15:45 海大）。分岔只在海大结束之后；12/30 两案都坐 11:00 的船，到家都是 15:45。本页的时间轴按方案 B（回霞山）排。</p>
+      <h3>12/29 午饭后分岔：开去徐闻，还是回霞山</h3>
+      <p class="lead">上午两条完全一样（08:00 霞山出发 → 08:30 海大 → 11:00 午饭）。分岔只在午饭后；12/30 两案都坐 11:00 的船，到家都是 15:45。本页的时间轴按方案 A（开去徐闻）排。</p>
       ${P.rows.slice(0,3).map(row).join('')}
-      <p class="rec"><b>A 的今晚：</b>16:45 海大结束 → 17:00 出发（131 公里、约 2 小时）→ 19:00 到徐闻县城入住 → 19:20 晚饭（徐闻羊粥 / 白切鸡 / 腌粉）→ 20:40 休息，明天 09:00 才出发。</p>
+      <p class="rec"><b>B 的午后：</b>12:10 从湖光回霞山（16 公里、25 分钟）→ 12:40 到酒店午睡 → 16:00 金沙湾走一段 → 18:00 晚饭 → 19:30 休息。代价挪到 12/30 早上：06:40 起、开 148 公里。</p>
       <p class="rec"><b>怎么选：</b>${P.why}</p>
       <p class="warn"><b>什么时候定：</b>${P.deadline}</p>
     </section>`;
@@ -598,7 +598,7 @@ function fork(d){
   if(d === '2026-12-30'){
     return `<section class="fork" aria-label="12/30 上午的两条走法">
       <h3>12/30 上午：取决于 12/29 住哪</h3>
-      <p class="lead">两案都坐 11:00 的船，区别只在早上几点起、开多远到港。本页的时间轴按方案 B（住霞山）展开。</p>
+      <p class="lead">两案都坐 11:00 的船，区别只在早上几点起、开多远到港。本页的时间轴按方案 A（住徐闻）展开。</p>
       ${P.rows.slice(3).map(row).join('')}
       <p class="rec"><b>两案相同：</b>${P.same}</p>
       <p class="rec"><b>班次：</b>${P.ferry.route}，${P.ferry.sail}；白天基本每小时 1–3 班——${P.ferry.times.slice(0,9).join('、')}…（${P.ferry.extra}）</p>
